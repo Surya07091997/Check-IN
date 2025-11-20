@@ -2,7 +2,9 @@ import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/co
 import { AttendanceService } from '../../services/attendance.service';
 import {
   ClassAppointmentInfo,
-  AttendanceRequestModel
+  AttendanceRequestModel,
+  CenterConfiguration,
+  CheckInMethodType
 } from '../../models/attendance.models';
 
 @Component({
@@ -29,10 +31,36 @@ export class CheckinPortalComponent implements OnInit, OnDestroy {
   stream: MediaStream | null = null;
   checkInTime: Date | null = null;
   rfidData: string = '';
+  centerConfig: CenterConfiguration | null = null;
+  availableMethods: CheckInMethodType[] = [];
 
   constructor(private attendanceService: AttendanceService) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    // Load center configuration
+    this.attendanceService.getCenterConfiguration('CENTER001').subscribe({
+      next: (config) => {
+        this.centerConfig = config;
+        this.setAvailableMethods();
+      },
+      error: (err) => {
+        console.error('Error loading center configuration:', err);
+        // Default to manual if config fails to load
+        this.availableMethods = ['manual'];
+      }
+    });
+  }
+
+  private setAvailableMethods(): void {
+    if (!this.centerConfig) return;
+
+    this.availableMethods = [this.centerConfig.allowedCheckInMethod];
+
+    // Add manual as fallback if enabled
+    if (this.centerConfig.allowManualFallback && this.centerConfig.allowedCheckInMethod !== 'manual') {
+      this.availableMethods.push('manual');
+    }
+  }
 
   ngOnDestroy(): void {
     this.stopCamera();
@@ -47,7 +75,13 @@ export class CheckinPortalComponent implements OnInit, OnDestroy {
 
   handleLevelSelect(level: 'beginner' | 'explore'): void {
     this.selectedLevel = level;
-    this.view = 'checkin-method';
+
+    // If only one method is available, skip method selection and go directly to it
+    if (this.availableMethods.length === 1) {
+      this.handleMethodSelect(this.availableMethods[0]);
+    } else {
+      this.view = 'checkin-method';
+    }
   }
 
   handleMethodSelect(method: 'qr' | 'rfid' | 'manual'): void {

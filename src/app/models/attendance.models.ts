@@ -54,3 +54,12 @@ export interface ActiveMemberships {
   membership_title: string;
   membership_category_title: string;
 }
+
+export type CheckInMethodType = 'qr' | 'rfid' | 'manual';
+
+export interface CenterConfiguration {
+  centerId: string;
+  centerName: string;
+  allowedCheckInMethod: CheckInMethodType;
+  allowManualFallback: boolean;
+}

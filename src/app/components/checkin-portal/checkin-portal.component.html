@@ -87,10 +87,11 @@
       <div class="card-header">
         <h2 class="title">Choose Check-In Method</h2>
         <p class="subtitle">Level: <strong>{{selectedLevel === 'beginner' ? 'Beginner' : 'Explore'}}</strong></p>
+        <p *ngIf="centerConfig" class="subtitle">Center: {{centerConfig.centerName}}</p>
       </div>
 
       <div class="button-group">
-        <button (click)="handleMethodSelect('qr')" class="method-btn">
+        <button *ngIf="availableMethods.includes('qr')" (click)="handleMethodSelect('qr')" class="method-btn">
           <div class="method-icon bg-purple">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
@@ -103,11 +104,11 @@
           </div>
           <div class="method-text">
             <h3 class="method-title">QR Code</h3>
-            <p class="method-desc">Scan with camera (Demo mode)</p>
+            <p class="method-desc">Scan with camera</p>
           </div>
         </button>
 
-        <button (click)="handleMethodSelect('rfid')" class="method-btn">
+        <button *ngIf="availableMethods.includes('rfid')" (click)="handleMethodSelect('rfid')" class="method-btn">
           <div class="method-icon bg-orange">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
@@ -122,7 +123,7 @@
           </div>
         </button>
 
-        <button (click)="handleMethodSelect('manual')" class="method-btn">
+        <button *ngIf="availableMethods.includes('manual')" (click)="handleMethodSelect('manual')" class="method-btn">
           <div class="method-icon bg-indigo">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="2" y="4" width="20" height="16" rx="2"></rect>

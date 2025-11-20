@@ -7,7 +7,8 @@ import {
   ApiResponse,
   MyStudioDataResponse,
   ClassAppointmentInfo,
-  ActiveMemberships
+  ActiveMemberships,
+  CenterConfiguration
 } from '../models/attendance.models';
 
 @Injectable({
@@ -17,6 +18,15 @@ export class AttendanceService {
   private apiUrl = 'https://localhost:5001/api'; // Update with your API URL
 
   constructor(private http: HttpClient) {}
+
+  // Center configuration - Change this to configure your center's check-in method
+  // Options: 'qr' (QR Code only), 'rfid' (RFID only), or 'manual' (Manual entry only)
+  private centerConfig: CenterConfiguration = {
+    centerId: 'CENTER001',
+    centerName: 'Main Center',
+    allowedCheckInMethod: 'qr',  // Change to 'rfid' or 'manual' as needed
+    allowManualFallback: true     // Set to true to allow manual entry as backup
+  };
 
   // Mock data for demo
   private mockClasses: ClassAppointmentInfo[] = [
@@ -134,5 +144,13 @@ export class AttendanceService {
       `${this.apiUrl}/attendance/checkout`,
       request
     );
+  }
+
+  getCenterConfiguration(centerId: string): Observable<CenterConfiguration> {
+    // For demo, return the configured center settings
+    return of(this.centerConfig).pipe(delay(300));
+
+    // For production, uncomment:
+    // return this.http.get<CenterConfiguration>(`${this.apiUrl}/centers/${centerId}/configuration`);
   }
 }
