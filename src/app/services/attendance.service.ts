@@ -7,7 +7,9 @@ import {
   ApiResponse,
   MyStudioDataResponse,
   ClassAppointmentInfo,
-  ActiveMemberships
+  ActiveMemberships,
+  CenterConfiguration,
+  CheckInMethodConfig
 } from '../models/attendance.models';
 
 @Injectable({
@@ -17,6 +19,59 @@ export class AttendanceService {
   private apiUrl = 'https://localhost:5001/api'; // Update with your API URL
 
   constructor(private http: HttpClient) {}
+
+  // ==================== CENTER CONFIGURATION EXAMPLES ====================
+  // Choose ONE of the example configurations below based on your center's needs
+  // In production, this would come from your API backend
+
+  // EXAMPLE 1: QR Code Only Center (No RFID)
+  // Uncomment this configuration to use QR code scanning only
+  // private mockCenterConfig: CenterConfiguration = {
+  //   centerId: 'CENTER001',
+  //   centerName: 'QR Code Center',
+  //   primaryCheckInMethod: 'qr',      // QR code scanning only
+  //   allowManualEntry: false,          // No manual entry - QR only
+  //   requireLevelSelection: true       // Students select beginner/explore
+  // };
+
+  // EXAMPLE 2: QR Code + Manual Entry Center
+  // Uncomment this configuration to allow QR scanning with manual fallback
+  // private mockCenterConfig: CenterConfiguration = {
+  //   centerId: 'CENTER002',
+  //   centerName: 'QR + Manual Center',
+  //   primaryCheckInMethod: 'qr',      // QR code as primary method
+  //   allowManualEntry: true,           // Allow manual ID entry as backup
+  //   requireLevelSelection: true       // Students select beginner/explore
+  // };
+
+  // EXAMPLE 3: RFID Only Center (No QR Code)
+  // Uncomment this configuration to use RFID card scanning only
+  // private mockCenterConfig: CenterConfiguration = {
+  //   centerId: 'CENTER003',
+  //   centerName: 'RFID Card Center',
+  //   primaryCheckInMethod: 'rfid',    // RFID card scanning only
+  //   allowManualEntry: false,          // No manual entry - RFID only
+  //   requireLevelSelection: true       // Students select beginner/explore
+  // };
+
+  // EXAMPLE 4: RFID + Manual Entry Center
+  // Uncomment this configuration to allow RFID with manual fallback
+  // private mockCenterConfig: CenterConfiguration = {
+  //   centerId: 'CENTER004',
+  //   centerName: 'RFID + Manual Center',
+  //   primaryCheckInMethod: 'rfid',    // RFID as primary method
+  //   allowManualEntry: true,           // Allow manual ID entry as backup
+  //   requireLevelSelection: false      // Skip level selection, go straight to check-in
+  // };
+
+  // ACTIVE CONFIGURATION (Currently Using Example 2: QR + Manual)
+  private mockCenterConfig: CenterConfiguration = {
+    centerId: 'CENTER002',
+    centerName: 'QR + Manual Center',
+    primaryCheckInMethod: 'qr',        // QR code as primary method
+    allowManualEntry: true,             // Allow manual ID entry as backup
+    requireLevelSelection: true         // Students select beginner/explore
+  };
 
   // Mock data for demo
   private mockClasses: ClassAppointmentInfo[] = [
@@ -134,5 +189,46 @@ export class AttendanceService {
       `${this.apiUrl}/attendance/checkout`,
       request
     );
+  }
+
+  getCenterConfiguration(centerId: string): Observable<CenterConfiguration> {
+    // For demo, return mock configuration
+    return of(this.mockCenterConfig).pipe(delay(300));
+
+    // For production, uncomment:
+    // return this.http.get<CenterConfiguration>(`${this.apiUrl}/centers/${centerId}/configuration`);
+  }
+
+  getAvailableCheckInMethods(config: CenterConfiguration): CheckInMethodConfig[] {
+    const methods: CheckInMethodConfig[] = [];
+
+    // Add the primary method (QR or RFID - mutually exclusive)
+    if (config.primaryCheckInMethod === 'qr') {
+      methods.push({
+        type: 'qr',
+        enabled: true,
+        label: 'QR Code',
+        description: 'Scan with camera'
+      });
+    } else if (config.primaryCheckInMethod === 'rfid') {
+      methods.push({
+        type: 'rfid',
+        enabled: true,
+        label: 'RFID',
+        description: 'Tap your RFID card'
+      });
+    }
+
+    // Optionally add manual entry
+    if (config.allowManualEntry) {
+      methods.push({
+        type: 'manual',
+        enabled: true,
+        label: 'Manual Check-In',
+        description: 'Enter student ID'
+      });
+    }
+
+    return methods;
   }
 }
